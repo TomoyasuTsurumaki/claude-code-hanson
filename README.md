@@ -1,6 +1,6 @@
 # Claude Code勉強会 ハンズオン環境（Laravel 13 + Docker Compose）
 
-`docker compose up --build` だけで、Laravel 13の環境構築から
+`docker compose up --build -d` だけで、Laravel 13の環境構築から
 ハンズオン用の初期機能（備品貸出管理）の組み込みまで自動で完了します。
 
 ## 構成
@@ -22,7 +22,7 @@
 ### 1. 起動
 
 ```bash
-docker compose up --build
+docker compose up --build -d
 ```
 
 `Makefile` を使ってもOKです（バックグラウンド起動）。
@@ -80,34 +80,10 @@ docker compose down -v
 rm -rf src
 ```
 
-### 参加者にgitで配布する場合
-
-主催者が一度 `docker compose up --build` を実行して動作確認した後、`src/` 配下に
-生成されたLaravelプロジェクト一式（`vendor/`・`node_modules/`・`.env` は`.gitignore`で除外）を
-社内Gitリポジトリにpushして配布することもできます。
-
-参加者は以下の手順で使えます。
-
-```bash
-git clone <配布したリポジトリのURL>
-cd <クローンしたディレクトリ>
-docker compose up --build
-```
-
-この場合、`src/` に既に `composer.json` が存在するため「1. Laravel本体を新規作成」の工程は
-スキップされますが、`composer install`・DB接続設定・マイグレーション・シードは
-コンテナ起動のたびに（内容に変更が無ければ実質何もしない形で）実行されるため、
-**cloneしてきた側でも初期データは自動的に投入されます**。手動で `db:seed` を叩く必要はありません。
-
 ## ハンズオンの進め方
 
-このリポジトリは「初期機能（備品貸出管理・備品管理）が既にある状態のプロジェクト」です。
-全員同じお題1から始め、終わった人が順にお題2・お題3へ進む、段階的な構成になっています。
-
-- お題1（全員）：[`SPEC-01-return-comment.md`](./SPEC-01-return-comment.md) ― 返却時コメントの必須化
-- お題2（発展）：[`SPEC-02-status-filter.md`](./SPEC-02-status-filter.md) ― 延滞の可視化＋ステータス絞り込み
-- お題3（さらに発展）：[`SPEC-03-refactor-to-convention.md`](./SPEC-03-refactor-to-convention.md) ― 既存規約への統一（テストは維持確認）
-- 主催者向けの進行ガイド（タイムテーブル・想定問答・見どころ）：[`facilitator-guide.md`](./facilitator-guide.md)
+このリポジトリは「初期機能（備品貸出管理）が既にある状態のプロジェクト」です。
+お第に沿ってご自身でコードを書かずClaude Codeのみで実装していきます。
 
 ## よく使う操作
 
@@ -148,17 +124,6 @@ docker compose exec db mysql -u laravel -psecret laravel
 
 ```bash
 docker compose logs -f app
-```
-
-## Claude Codeで使う場合
-
-`src/` ディレクトリ内で `claude` コマンドを立ち上げてください。
-`src/` の外（Docker関連ファイルなど）を読み込む必要がある場合は、
-ClaudeCodeから都度許可を求められます。
-
-```bash
-cd src
-claude
 ```
 
 ## ディレクトリ構成
