@@ -25,4 +25,9 @@ class EquipmentLoan extends Model
     {
         return $this->belongsTo(Equipment::class);
     }
+
+    public function isOverdue(): bool
+    {
+        return is_null($this->returned_at) && $this->due_date->isPast();
+    }
 }
