@@ -10,7 +10,9 @@
         th { background: #f2f2f2; }
         .status-returned { color: #2c7a2c; }
         .status-lending { color: #b3261e; }
+        .status-overdue { color: #b35c00; font-weight: bold; }
         .status { display: inline-block; }
+        .overdue { background-color: #fff3cd; }
         button { padding: 4px 10px; }
     </style>
 </head>
@@ -37,7 +39,7 @@
         </thead>
         <tbody>
             @foreach ($loans as $loan)
-                <tr>
+                <tr @class(['overdue' => $loan->isOverdue()])>
                     <td>{{ $loan->equipment->name }}</td>
                     <td>{{ $loan->equipment->category?->name }}</td>
                     <td>{{ $loan->borrower_name }}</td>
@@ -46,6 +48,8 @@
                     <td>
                         @if ($loan->returned_at)
                             <span class="status status-returned">返却済み（{{ $loan->returned_at->format('Y-m-d') }}）</span>
+                        @elseif ($loan->isOverdue())
+                            <span class="status status-overdue">延滞中</span>
                         @else
                             <span class="status status-lending">貸出中</span>
                         @endif
