@@ -9,13 +9,22 @@ use Illuminate\View\View;
 
 class LoanController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $loans = EquipmentLoan::with('equipment.category')
-            ->orderByDesc('loan_date')
-            ->get();
+        $status = $request->query('status');
 
-        return view('loans.index', compact('loans'));
+        $query = EquipmentLoan::with('equipment.category');
+
+        match ($status) {
+            'lending' => $query->lending(),
+            'returned' => $query->returned(),
+            'overdue' => $query->overdue(),
+            default => null,
+        };
+
+        $loans = $query->orderByDesc('loan_date')->get();
+
+        return view('loans.index', compact('loans', 'status'));
     }
 
     public function returnItem(Request $request, EquipmentLoan $loan): RedirectResponse
